@@ -29,7 +29,7 @@ jobs:
         uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: rrvsh
-          extraPullNames: nix-community,hyprland,yazi,cuda-maintainers
+          extraPullNames: nix-community,hyprland,yazi
           skipPush: true
 
       - name: Build firmware with Just
