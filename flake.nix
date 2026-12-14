@@ -15,7 +15,11 @@
       zmk-nix,
     }:
     let
-      forAllSystems = nixpkgs.lib.genAttrs (nixpkgs.lib.attrNames zmk-nix.packages);
+      # Nixpkgs unstable no longer supports Intel Darwin, even though zmk-nix still exports it.
+      supportedSystems = builtins.filter (
+        system: system != "x86_64-darwin"
+      ) (nixpkgs.lib.attrNames zmk-nix.packages);
+      forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       zmkSource =
         lib:
         lib.sourceFilesBySuffices self [
@@ -32,7 +36,7 @@
           ".yml"
           "_defconfig"
         ];
-      zephyrDepsHash = "sha256-FJsXK7ctkQwkpQOxNWXOTSYySSMBNcyH8uj0xy0IV4o=";
+      zephyrDepsHash = "sha256-51qobaNJRJd2lI7XItHzR0KlNJfyAXSTPGJ4EYLI7v8=";
     in
     {
       packages = forAllSystems (
@@ -44,6 +48,8 @@
             src = zmkSource pkgs.lib;
             config = "config";
             zephyrDepsHash = zephyrDepsHash;
+            # ZMK 0.3's nanopb generator still imports pkg_resources.
+            nativeBuildInputs = [ pkgs.python3Packages.setuptools_80 ];
           };
         in
         rec {

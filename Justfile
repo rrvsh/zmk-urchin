@@ -42,7 +42,7 @@ update-keysyms:
 
 # Update ZMK west dependency revisions and zephyrDepsHash.
 update:
-    nix run .#update
+    UPDATE_NIX_ATTR_PATH=urchin-firmware nix run .#update
 
 # Build and flash an explicit keyboard half with the local UF2 helper.
 flash keyboard part="left":
